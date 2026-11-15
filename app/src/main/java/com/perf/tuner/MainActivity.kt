@@ -115,7 +115,9 @@ fun App(engine: Engine, player: MediaPlayer?) {
     var sel by remember { mutableIntStateOf(0) }
     var ver by remember { mutableIntStateOf(0) }
     var showProfile by remember { mutableStateOf(false) }
-    BackHandler(enabled = showProfile) { showProfile = false }
+    var showScore by remember { mutableStateOf(false) }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    BackHandler(enabled = showProfile || showScore) { if (showScore) showScore = false else showProfile = false }
     val hue = rememberHue()   // لا نقرأ .value هنا حتى لا تُعاد رسم الشاشة كلها
     CompositionLocalProvider(LocalHue provides hue) {
     Box(Modifier.fillMaxSize()) {
@@ -144,6 +146,13 @@ fun App(engine: Engine, player: MediaPlayer?) {
         enter = slideInVertically(tween(420, easing = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f))) { it / 2 } + fadeIn(tween(300)),
         exit = slideOutVertically(tween(300)) { it / 2 } + fadeOut(tween(200))
     ) { ProfileScreen(engine) { showProfile = false } }
+    // العلامة الجانبية المتدلّية (الحافة اليمنى الفعلية) + لوحة performance score
+    if (!showProfile && !showScore) PerfScoreTab(Modifier.align(if (rtl) Alignment.CenterStart else Alignment.CenterEnd)) { showScore = true }
+    AnimatedVisibility(
+        visible = showScore,
+        enter = fadeIn(tween(250)) + scaleIn(tween(380, easing = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)), initialScale = 0.94f),
+        exit = fadeOut(tween(200)) + scaleOut(tween(200), targetScale = 0.96f)
+    ) { PerfScorePanel { showScore = false } }
     }
     }
 }
